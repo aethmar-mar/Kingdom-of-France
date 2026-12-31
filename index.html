@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kingdom of France</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111a2b;--card:#18233a;--gold:#c59d5f;--ivory:#f1e9d8;--line:#c59d5f40}
+body{margin:0;background:var(--bg);color:var(--ivory);font:18px/1.6 'EB Garamond',serif}
+h1,h2,h3,nav,button{font-family:Cinzel,serif;letter-spacing:.06em}
+nav{display:flex;flex-wrap:wrap;gap:18px;padding:16px 5%;background:#0d1626;border-bottom:1px solid var(--line)}
+a{color:var(--ivory);text-decoration:none}a:hover{color:var(--gold)}
+header{text-align:center;padding:70px 5%;background:linear-gradient(#112a52cc,#111a2b),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='150'%3E%3Ctext x='20' y='80' font-size='80' fill='%23c59d2f'%3E%E2%9A%9C%3C/text%3E%3C/svg%3E")}
+header h1{font-size:clamp(36px,8vw,88px);line-height:1.1;margin:0}
+main{max-width:1000px;margin:auto;padding:30px 5%}h2{text-align:center}
+.card{background:var(--card);border:1px solid var(--line);padding:18px;margin:12px 0;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+input,select,textarea,button{font-size:16px;padding:9px;margin:4px 0;background:#0d1626;color:var(--ivory);border:1px solid var(--line);max-width:100%}
+input,textarea{font-family:inherit}textarea{width:100%;box-sizing:border-box}
+button{border-color:var(--gold);color:var(--gold);cursor:pointer}img{max-width:100%}
+</style></head><body>
+<nav><a href="#home">⚜ Home</a><a href="#ranks">Ranks</a><a href="#enlist">Enlist</a><a href="#leaders">Leaderboard</a><a href="#battles">Battle log</a><a href="#honours">Feats and showcase</a><a href="#staff">Staff <b id="badge"></b></a></nav>
+<header><h1>Kingdom<br>of France</h1><p>Montjoie Saint Denis!</p><p>Die Standing or Win. Honour in Both. That is France.</p></header>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase > Project Settings > API (use the anon / publishable key only)
+const URL_='
+https://vcfpspvvxshottzpvwmu.supabase.co', KEY='sb_publishable_wxJA48W5IekCBHEbRvqUag_YgpOb22z';
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db, me, user, units=[], ranks=[];
+const q=async p=>{const r=await p;if(r.error){alert(r.error.message);throw r.error}return r.data};
+const table=(head,rows)=>rows.length?`<div class="card"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p class="card">Nothing recorded yet.</p>';
+const unit=id=>{const u=units.find(x=>x.id==id);return u?(u.parent_id?unit(u.parent_id)+', ':'')+esc(u.name):''};
+const rank=o=>esc(ranks.find(r=>r.ord==o)?.name);
+
+const pages={
+home:()=>`<h2>Welcome to France</h2><p>The realm faces numerous threats, both internal and external. France cries out for heroes. Whether you aspire to be a humble footman or a mighty duke, France has a place for everyone.</p>`,
+ranks:()=>`<h2>The ranks of France</h2>`+table(['Rank','Merit needed'],ranks.map(r=>[esc(r.name),r.merit])),
+enlist:()=>{
+ if(!user)return `<h2>Join the Kingdom</h2><p class="card">Sign in first. <button id="login">Sign in with Discord</button></p>`;
+ const status=me?`<p class="card">${esc(me.roblox_name)}: ${me.status=='pending'?'your request is awaiting staff approval.':`${rank(me.rank_ord)}, ${unit(me.unit_id)}. ${me.merit} merit.`}</p>`:'';
+ return `<h2>Join the Kingdom</h2>${status}${me?.status=='active'?'':`<div class="card"><input id="rb" placeholder="Roblox username"> <select id="un">${units.map(u=>`<option value="${u.id}">${unit(u.id)}</option>`).join('')}</select> <button id="send">Send request</button></div>`}<button id="logout">Sign out</button>`},
+leaders:async()=>{let h='<h2>Most kills</h2><div class="grid">';
+ for(const [n,d] of [['Past 7 days',7],['Past 30 days',30],['Past 365 days',365],['All time',0]])
+  h+=`<div><h3>${n}</h3>${table(['Soldier','Kills'],(await q(db.rpc('kill_board',{days:d}))).map(r=>[esc(r.name),r.kills]))}</div>`;
+ return h+'</div>'},
+battles:async()=>'<h2>Battle log</h2>'+table(['Date','Opponent','Result','Notes'],(await q(db.from('battles').select().order('fought',{ascending:false}))).map(b=>[b.fought,esc(b.opponent),esc(b.result),esc(b.notes)])),
+honours:async()=>{const d=await q(db.from('honours').select().order('id',{ascending:false}));
+ return ['feat','showcase'].map(k=>`<h2>${k=='feat'?'Feats':'Showcase'}</h2><div class="grid">${d.filter(x=>x.kind==k).map(x=>`<div class="card"><h3>${esc(x.title)}</h3>${/^https:/.test(x.image_url)?`<img src="${esc(x.image_url)}" alt="">`:''}<p>${esc(x.body)}</p></div>`).join('')||'<p>Nothing recorded yet.</p>'}</div>`).join('')},
+staff:async()=>{
+ if(!me?.is_staff)return '<p class="card">Staff only. Sign in on the Enlist page with a staff account.</p>';
+ const m=await q(db.from('members').select()), ev=await q(db.from('events').select('name,at,attendance(kills)').order('at',{ascending:false}).limit(20));
+ return `<h2>Awaiting promotion</h2>${table(['Soldier','Rank','Merit',''],due(m).map(x=>[esc(x.roblox_name),rank(x.rank_ord),x.merit,`<button data-promote="${x.id}">Promote</button>`]))}
+ <h2>Enlistment requests</h2>${table(['Roblox','Discord','Unit',''],m.filter(x=>x.status=='pending').map(x=>[esc(x.roblox_name),esc(x.discord_name),unit(x.unit_id),`<button data-accept="${x.id}">Accept</button> <button data-reject="${x.id}">Reject</button>`]))}
+ <h2>Log an event</h2><div class="card"><input id="ev" placeholder="Event name"><textarea id="lb" rows="8" placeholder="One player per line: Username Kills"></textarea><button id="log">Log event</button></div>
+ <h2>Attendance log</h2>${table(['Date','Event','Attended'],ev.map(e=>[e.at.slice(0,10),esc(e.name),e.attendance.length]))}
+ <h2>Add a battle</h2><div class="card"><input id="bo" placeholder="Opponent"> <select id="br"><option>Victory<option>Defeat<option>Draw</select> <input id="bn" placeholder="Notes"> <button id="addb">Add battle</button></div>
+ <h2>Add a feat or showcase item</h2><div class="card"><select id="hk"><option value="feat">Feat<option value="showcase">Showcase</select> <input id="ht" placeholder="Title"> <input id="hb" placeholder="Description"> <input id="hi" placeholder="Image link (https)"> <button id="addh">Add item</button></div>
+ <h2>Add a regiment or company</h2><div class="card"><input id="nn" placeholder="Name"> <select id="np"><option value="">New regiment${units.filter(u=>!u.parent_id).map(u=>`<option value="${u.id}">Company of ${esc(u.name)}`).join('')}</select> <button id="addu">Add unit</button></div>`}
+};
+const due=m=>m.filter(x=>x.status=='active'&&ranks.some(r=>r.ord==x.rank_ord+1&&x.merit>=r.merit));
+
+async function render(){
+ const p=location.hash.slice(1);
+ app.innerHTML=await (pages[p]||pages.home)();
+ if(me?.is_staff){const m=await q(db.from('members').select());$('#badge').textContent=`(${due(m).length+m.filter(x=>x.status=='pending').length})`}
+}
+async function load(){
+ user=(await db.auth.getUser()).data.user;
+ units=await q(db.from('units').select().order('id'));ranks=await q(db.from('ranks').select().order('ord'));
+ me=user?await q(db.from('members').select().eq('id',user.id).maybeSingle()):null;
+ await render();
+}
+const val=id=>$('#'+id).value.trim();
+app.onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id=='login')return db.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});
+ b.disabled=true;
+ try{
+  if(b.id=='logout')await db.auth.signOut();
+  if(b.id=='send')await q(db.rpc('enlist',{roblox:val('rb'),unit:+val('un')}));
+  if(d.accept)await q(db.from('members').update({status:'active'}).eq('id',d.accept));
+  if(d.reject)await q(db.from('members').delete().eq('id',d.reject));
+  if(d.promote)await q(db.rpc('promote',{who:d.promote}));
+  if(b.id=='log'){
+   const rows=val('lb').split('\n').map(l=>l.trim().match(/^([A-Za-z0-9_]{3,20})[\s,:|]+(\d+)\b/)).filter(Boolean).map(x=>({name:x[1],kills:+x[2]}));
+   const bad=val('lb').split('\n').filter(l=>l.trim()).length-rows.length;
+   if(!val('ev')||!rows.length||bad){alert(`Enter an event name and lines as "Username Kills". Unreadable lines: ${bad}`);return}
+   const missed=await q(db.rpc('log_event',{title:val('ev'),rows}));
+   alert('Event logged.'+(missed.length?' Not active members, no merit given: '+missed.join(', '):''));
+  }
+  if(b.id=='addb')await q(db.from('battles').insert({opponent:val('bo'),result:val('br'),notes:val('bn')}));
+  if(b.id=='addh')await q(db.from('honours').insert({kind:val('hk'),title:val('ht'),body:val('hb'),image_url:val('hi')}));
+  if(b.id=='addu')await q(db.from('units').insert({name:val('nn'),parent_id:val('np')||null}));
+  await load();
+ }finally{b.disabled=false}
+};
+if(URL_.startsWith('http')){db=supabase.createClient(URL_,KEY);onhashchange=render;load()}
+else app.innerHTML='<p class="card">Almost ready: add your Supabase URL and key in index.html.</p>';
+</script></body></html>
