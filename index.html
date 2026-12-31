@@ -17,8 +17,9 @@ input,textarea{font-family:inherit}textarea{width:100%;box-sizing:border-box}
 button{border-color:var(--gold);color:var(--gold);cursor:pointer}img{max-width:100%}
 #account{margin-left:auto}.c{text-align:center}.big{font-size:clamp(28px,5vw,48px);line-height:1.2}figure{margin:20px 0;text-align:center}figure img{display:block;margin:10px auto}.btn{border:1px solid var(--gold);padding:12px 26px;color:var(--gold)}
 .sp{text-align:center;color:var(--gold);font-size:40px;margin:40px 0}.mid{font-size:clamp(22px,4vw,34px)}
+nav{font-size:13px;gap:8px 14px;padding:10px 3%;align-items:center}nav i{font-style:normal;color:var(--gold)}#account button{font-size:13px;padding:6px 10px;margin:0}.dc{width:16px;height:16px;vertical-align:middle;margin-right:6px;filter:invert(1)}
 </style></head><body>
-<nav><a href="#home">⚜ Home</a><a href="#roster">Roster</a><a href="#ranks">Ranks</a><a href="#enlist">Enlist</a><a href="#leaders">Leaderboard</a><a href="#stats">My stats</a><a href="#battles">Battle log</a><a href="#honours">Feats and showcase</a><a href="#staff">Staff <b id="badge"></b></a><span id="account"></span></nav>
+<nav><a href="#home"><i>⚜︎</i> Home</a><a href="#roster"><i>☰︎</i> Roster</a><a href="#ranks"><i>♛︎</i> Ranks</a><a href="#enlist"><i>✒︎</i> Enlist</a><a href="#leaders"><i>♔︎</i> Leaderboard</a><a href="#stats"><i>◈︎</i> My stats</a><a href="#battles"><i>⚔︎</i> Battle log</a><a href="#honours"><i>✦︎</i> Showcase</a><a href="#staff"><i>♜︎</i> Staff <b id="badge"></b></a><span id="account"></span></nav>
 <header><h1>Kingdom<br>of France</h1><p>Montjoie Saint Denis!</p><p>Die Standing or Win. Honour in Both. That is France.</p></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -66,7 +67,7 @@ stats:async()=>{
 ranks:()=>`<h2>The ranks of France</h2>`+table(['Rank','Merit needed'],ranks.map(r=>[esc(r.name),r.merit])),
 enlist:()=>{
  const intro=`<h2>Join the Kingdom</h2><div class="card"><p>First, join both Roblox groups and our Discord server.</p><p><a href="https://www.roblox.com/share/g/34867514" target="_blank">⚜ MK Roblox group</a><br><a href="https://www.roblox.com/share/g/238150856" target="_blank">⚜ France Roblox group</a><br><a href="https://discord.gg/mkfrance" target="_blank">⚜ France Discord server</a></p></div>`;
- if(!user)return intro+'<button id="login">Sign in with Discord to enlist</button>';
+ if(!user)return intro+'<button id="login"><img class="dc" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/discord.svg" alt="">Sign in with Discord to enlist</button>';
  const pick=`<select id="rg"><option value="">No regiment${units.filter(u=>u.open).map(u=>`<option value="${u.id}">${unit(u.id)}`).join('')}</select>`;
  const out='<button id="logout">Sign out</button>';
  if(me?.status=='active')return `<h2>Your service</h2><p class="card">${esc(me.roblox_name)}: ${rank(me.rank_ord)}, ${me.merit} merit. ${unit(me.unit_id)||'No regiment yet.'}</p>${me.regiment_request?'<p>Regiment request awaiting approval.</p>':`<div class="card">${pick} <button id="joinr">Request regiment</button></div>`}${out}`;
@@ -83,7 +84,7 @@ leaders:async()=>{let h='<h2>Most kills</h2><div class="grid">';
  return h+'</div>'},
 battles:async()=>'<h2>Battle log</h2>'+table(['Date','Opponent','Result','Notes'],(await q(db.from('battles').select().order('fought',{ascending:false}))).map(b=>[b.fought,esc(b.opponent),esc(b.result),esc(b.notes)])),
 honours:async()=>{const d=await q(db.from('honours').select().order('id',{ascending:false}));
- return ['feat','showcase'].map(k=>`<h2>${k=='feat'?'Feats':'Showcase'}</h2><div class="grid">${d.filter(x=>x.kind==k).map(x=>`<div class="card"><h3>${esc(x.title)}</h3>${/^https:/.test(x.image_url)?`<img src="${esc(x.image_url)}" alt="">`:''}<p>${esc(x.body)}</p></div>`).join('')||'<p>Nothing recorded yet.</p>'}</div>`).join('')},
+ return `<h2>Showcase</h2><div class="grid">${d.map(x=>`<div class="card"><h3>${esc(x.title)}</h3>${/^https:/.test(x.image_url)?`<img src="${esc(x.image_url)}" alt="">`:''}<p>${esc(x.body)}</p></div>`).join('')||'<p>Nothing recorded yet.</p>'}</div>`},
 staff:async()=>{
  if(!me?.is_staff&&!me?.staff_unit)return '<p class="card">Staff only. Sign in on the Enlist page with a staff account.</p>';
  const m=await q(db.from('members').select());
@@ -97,7 +98,7 @@ staff:async()=>{
  <h2>Award merit</h2><div class="card"><select id="aw">${m.filter(x=>x.status=='active').map(x=>`<option value="${x.id}">${esc(x.roblox_name)}`).join('')}</select> <select id="ar">${['Recruit','PR','Flag cap','Community battle','Campaign battle','Top 5','Positive KDR','Other'].map(r=>`<option>${r}`).join('')}</select> <input id="ap" type="number" placeholder="Points (Other only)"> <input id="an" placeholder="Reason (required for Other)"> <button id="give">Award merit</button></div>
  <h2>Merit log</h2>${table(['Date','Soldier','Reason','Points','Note'],log.map(a=>[a.at.slice(0,10),esc(a.members?.roblox_name),esc(a.reason),a.points,esc(a.note)]))}
  <h2>Attendance log</h2>${table(['Date','Battle','Attended'],ev.map(e=>[e.at.slice(0,10),esc(e.name),e.attendance.length]))}
- <h2>Add a feat or showcase item</h2><div class="card"><select id="hk"><option value="feat">Feat<option value="showcase">Showcase</select> <input id="ht" placeholder="Title"> <input id="hb" placeholder="Description"> <input id="hi" placeholder="Image link (https)"> <button id="addh">Add item</button></div>
+ <h2>Add a showcase item</h2><div class="card"><input type="hidden" id="hk" value="showcase"> <input id="ht" placeholder="Title"> <input id="hb" placeholder="Description"> <input id="hi" placeholder="Image link (https)"> <button id="addh">Add item</button></div>
  <h2>Add a regiment or company</h2><div class="card"><input id="nn" placeholder="Name"> <select id="np"><option value="">New regiment${units.filter(u=>!u.parent_id).map(u=>`<option value="${u.id}">Company of ${esc(u.name)}`).join('')}</select> <button id="addu">Add unit</button></div>`}
 };
 const due=m=>m.filter(x=>x.status=='active'&&ranks.some(r=>r.ord==x.rank_ord+1&&x.merit>=r.merit));
@@ -105,7 +106,7 @@ const due=m=>m.filter(x=>x.status=='active'&&ranks.some(r=>r.ord==x.rank_ord+1&&
 async function render(){
  const p=location.hash.slice(1);
  $('header').hidden=!!pages[p]&&p!='home';
- $('#account').innerHTML=user?`${esc(me?.roblox_name||'Signed in')} <button id="logout">Sign out</button>`:'<button id="login">Sign in with Discord</button>';
+ $('#account').innerHTML=user?`${esc(me?.roblox_name||'Signed in')} <button id="logout">Sign out</button>`:'<button id="login"><img class="dc" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/discord.svg" alt="">Sign in with Discord</button>';
  app.innerHTML=await (pages[p]||pages.home)();
  if(user&&inServer=='not_in_server')app.insertAdjacentHTML('afterbegin','<p class="card">You are not in the France Discord. <a href="https://discord.gg/mkfrance">Join discord.gg/mkfrance</a>, then refresh.</p>');
  if(me?.is_staff){const m=await q(db.from('members').select());$('#badge').textContent=`(${due(m).length+m.filter(x=>x.status=='pending').length})`}
