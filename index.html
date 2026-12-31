@@ -16,6 +16,7 @@ input,select,textarea,button{font-size:16px;padding:9px;margin:4px 0;background:
 input,textarea{font-family:inherit}textarea{width:100%;box-sizing:border-box}
 button{border-color:var(--gold);color:var(--gold);cursor:pointer}img{max-width:100%}
 #account{margin-left:auto}.c{text-align:center}.big{font-size:clamp(28px,5vw,48px);line-height:1.2}figure{margin:20px 0;text-align:center}figure img{display:block;margin:10px auto}.btn{border:1px solid var(--gold);padding:12px 26px;color:var(--gold)}
+.sp{text-align:center;color:var(--gold);font-size:40px;margin:40px 0}.mid{font-size:clamp(22px,4vw,34px)}
 </style></head><body>
 <nav><a href="#home">⚜ Home</a><a href="#roster">Roster</a><a href="#ranks">Ranks</a><a href="#enlist">Enlist</a><a href="#leaders">Leaderboard</a><a href="#stats">My stats</a><a href="#battles">Battle log</a><a href="#honours">Feats and showcase</a><a href="#staff">Staff <b id="badge"></b></a><span id="account"></span></nav>
 <header><h1>Kingdom<br>of France</h1><p>Montjoie Saint Denis!</p><p>Die Standing or Win. Honour in Both. That is France.</p></header>
@@ -33,19 +34,30 @@ const unit=id=>{const u=units.find(x=>x.id==id);return u?(u.parent_id?unit(u.par
 const rank=o=>esc(ranks.find(r=>r.ord==o)?.name);
 
 const pages={
-home:()=>`<section class="c"><small>THE CROWN AND THE REALM</small><h1 class="big">The Kingdom of France</h1><p>1337 AD</p>
+home:()=>`<div class="sp">⚜</div>
+<section class="c"><small>THE CROWN AND THE REALM</small><h1 class="big">The Kingdom of France</h1><p>1337 AD</p>
 <p>The realm faces numerous threats, both internal and external. From rebellious vassals squabbling amongst themselves to pretenders and false claimants, France cries out for heroes. Put on your colours, take up your shield and sword, don your armour, and set out with us to reclaim France and cleanse it of evil and misery.</p>
 <h3>Enlist today and help shape tomorrow.</h3><p>⚜</p>
 <p>The Kingdom of France is a faction and major player within the Roblox Medieval Kingdoms genre. Join us as we fight not only to reclaim France and its honour, but also to defend our allies and Christendom as a whole.</p>
 <p>We are a faction that values contribution and dedication over time served. Whether you aspire to be a humble footman or a mighty duke, France has a place for everyone.</p>
 <p><a class="btn" href="#enlist">ENLIST IN THE KINGDOM</a></p></section>
+<div class="sp">⚜</div>
 <h2 class="big c">Still not sure about France? Read on to find out more about us.</h2>
+<div class="sp">⚜</div>
 <h2 class="big">Who Are We</h2><p>We are a faction in the Roblox game Medieval Kingdoms which is set in the era of 1337 to 1494. Set right in the beginning of the Hundred Years War, France has already faced many great difficulties. However our unyielding ideals have still persisted in the face of those who wish to destroy us.</p>
 <p>Community, entertainment and mutual respect are key values that France and its high command value and everything we do follows that. Whether it be our ranking system to promote meritocracy and help you grow, or maintaining discipline in battles to ensure a quick and proper victory. This very website which you read has been created from the passion of the king himself!</p>
-<figure><img src="rally1.jpg" alt="French soldiers lined up"><img src="rally2.jpg" alt="The French line with its banner"><figcaption>See below our first ever rally as a nation!</figcaption></figure>
+<figure><figcaption>See below our first ever rally as a nation!</figcaption><img src="rally1.jpg" alt="French soldiers lined up"><img src="rally2.jpg" alt="The French line with its banner"></figure>
+<div class="sp">⚜</div>
 <h2 class="big">Us So Far</h2><p>France was formally established on 31/10/2026. However considering our fairly short history we have still accomplished a lot. Many of our members have stayed from the beginning with new joining as each day goes on. Diplomatically we have already had our fair share of scuffles with England. Our predecessors had left us in a somewhat precarious situation yet we were still able to recover some land. Unfortunately we were soon abandoned by our allies leaving us to fend off 3 separate factions on our own. No matter how valiant and defiant the knights of France were in the face of the coalition, we were overrun albeit we lasted longer than the world expected.</p>
+<div class="sp">⚜</div>
 <h2 class="big">The Future</h2><p>The future seems brighter as France continues to grow. More and more people join each day. Yet the homeland has yet to be conquered. Each day the men of France hone their swordsmanship and grow their discipline to prepare for the fateful day where we will reconquer France from the jaws of England.</p>
-<figure><img src="france.jpg" alt="French soldiers beneath the banner"></figure>`,
+<figure><img src="france.jpg" alt="French soldiers beneath the banner"></figure>
+<div class="sp">⚜</div>
+<h2 class="big">What Do We Give You</h2><p>What do we offer?</p>
+<ul><li>A fun and welcoming community with a place for everyone.</li><li>Regular events and battles.</li><li>Dedicated officers and HiCom.</li><li>A promise to give you the best time possible.</li><li>A ranking system carefully designed to teach and improve you</li></ul>
+<h3 class="mid">Want To Take on a More Senior Role?</h3>
+<ul><li>Regiments such as the Duchy of Brittany and Duchy of Orleans are open to be created granted you can rally 20 people.</li><li>Staff positions are open to those willing to put in the time to get there</li><li>A merit based system that rewards dedication while also not disregarding skill</li></ul>
+<p class="c"><a class="btn" href="#enlist">ENLIST IN THE KINGDOM</a></p>`,
 stats:async()=>{
  if(!user)return '<h2>My statistics</h2><p class="card">Sign in with Discord (top right) to see your statistics.</p>';
  if(me?.status!='active')return '<h2>My statistics</h2><p class="card">You are not on the roster yet.</p>';
