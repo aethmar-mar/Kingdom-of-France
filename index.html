@@ -15,24 +15,42 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px;bord
 input,select,textarea,button{font-size:16px;padding:9px;margin:4px 0;background:#0d1626;color:var(--ivory);border:1px solid var(--line);max-width:100%}
 input,textarea{font-family:inherit}textarea{width:100%;box-sizing:border-box}
 button{border-color:var(--gold);color:var(--gold);cursor:pointer}img{max-width:100%}
+#account{margin-left:auto}.c{text-align:center}.big{font-size:clamp(28px,5vw,48px);line-height:1.2}figure{margin:20px 0;text-align:center}figure img{display:block;margin:10px auto}.btn{border:1px solid var(--gold);padding:12px 26px;color:var(--gold)}
 </style></head><body>
-<nav><a href="#home">⚜ Home</a><a href="#roster">Roster</a><a href="#ranks">Ranks</a><a href="#enlist">Enlist</a><a href="#leaders">Leaderboard</a><a href="#battles">Battle log</a><a href="#honours">Feats and showcase</a><a href="#staff">Staff <b id="badge"></b></a></nav>
+<nav><a href="#home">⚜ Home</a><a href="#roster">Roster</a><a href="#ranks">Ranks</a><a href="#enlist">Enlist</a><a href="#leaders">Leaderboard</a><a href="#stats">My stats</a><a href="#battles">Battle log</a><a href="#honours">Feats and showcase</a><a href="#staff">Staff <b id="badge"></b></a><span id="account"></span></nav>
 <header><h1>Kingdom<br>of France</h1><p>Montjoie Saint Denis!</p><p>Die Standing or Win. Honour in Both. That is France.</p></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Paste your two values from Supabase > Project Settings > API (use the anon / publishable key only)
-const URL='https://vcfpspvvxshottzpvwmu.supabase.co', KEY='sb_publishable_wxJA48W5IekCBHEbRvqUag_YgpOb22z';
+const URL_='https://vcfpspvvxshottzpvwmu.supabase.co', KEY='sb_publishable_wxJA48W5IekCBHEbRvqUag_YgpOb22z';
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let db, me, user, units=[], ranks=[];
+let db, me, user, inServer, units=[], ranks=[];
 const q=async p=>{const r=await p;if(r.error){alert(r.error.message);throw r.error}return r.data};
 const table=(head,rows)=>rows.length?`<div class="card"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p class="card">Nothing recorded yet.</p>';
 const unit=id=>{const u=units.find(x=>x.id==id);return u?(u.parent_id?unit(u.parent_id)+', ':'')+esc(u.name):''};
 const rank=o=>esc(ranks.find(r=>r.ord==o)?.name);
 
 const pages={
-home:()=>`<h2>Welcome to France</h2><p>The realm faces numerous threats, both internal and external. France cries out for heroes. Whether you aspire to be a humble footman or a mighty duke, France has a place for everyone.</p>`,
+home:()=>`<section class="c"><small>THE CROWN AND THE REALM</small><h1 class="big">The Kingdom of France</h1><p>1337 AD</p>
+<p>The realm faces numerous threats, both internal and external. From rebellious vassals squabbling amongst themselves to pretenders and false claimants, France cries out for heroes. Put on your colours, take up your shield and sword, don your armour, and set out with us to reclaim France and cleanse it of evil and misery.</p>
+<h3>Enlist today and help shape tomorrow.</h3><p>⚜</p>
+<p>The Kingdom of France is a faction and major player within the Roblox Medieval Kingdoms genre. Join us as we fight not only to reclaim France and its honour, but also to defend our allies and Christendom as a whole.</p>
+<p>We are a faction that values contribution and dedication over time served. Whether you aspire to be a humble footman or a mighty duke, France has a place for everyone.</p>
+<p><a class="btn" href="#enlist">ENLIST IN THE KINGDOM</a></p></section>
+<h2 class="big c">Still not sure about France? Read on to find out more about us.</h2>
+<h2 class="big">Who Are We</h2><p>We are a faction in the Roblox game Medieval Kingdoms which is set in the era of 1337 to 1494. Set right in the beginning of the Hundred Years War, France has already faced many great difficulties. However our unyielding ideals have still persisted in the face of those who wish to destroy us.</p>
+<p>Community, entertainment and mutual respect are key values that France and its high command value and everything we do follows that. Whether it be our ranking system to promote meritocracy and help you grow, or maintaining discipline in battles to ensure a quick and proper victory. This very website which you read has been created from the passion of the king himself!</p>
+<figure><img src="rally1.jpg" alt="French soldiers lined up"><img src="rally2.jpg" alt="The French line with its banner"><figcaption>See below our first ever rally as a nation!</figcaption></figure>
+<h2 class="big">Us So Far</h2><p>France was formally established on 31/10/2026. However considering our fairly short history we have still accomplished a lot. Many of our members have stayed from the beginning with new joining as each day goes on. Diplomatically we have already had our fair share of scuffles with England. Our predecessors had left us in a somewhat precarious situation yet we were still able to recover some land. Unfortunately we were soon abandoned by our allies leaving us to fend off 3 separate factions on our own. No matter how valiant and defiant the knights of France were in the face of the coalition, we were overrun albeit we lasted longer than the world expected.</p>
+<h2 class="big">The Future</h2><p>The future seems brighter as France continues to grow. More and more people join each day. Yet the homeland has yet to be conquered. Each day the men of France hone their swordsmanship and grow their discipline to prepare for the fateful day where we will reconquer France from the jaws of England.</p>
+<figure><img src="france.jpg" alt="French soldiers beneath the banner"></figure>`,
+stats:async()=>{
+ if(!user)return '<h2>My statistics</h2><p class="card">Sign in with Discord (top right) to see your statistics.</p>';
+ if(me?.status!='active')return '<h2>My statistics</h2><p class="card">You are not on the roster yet.</p>';
+ const t=(await q(db.rpc('my_stats')))[0], n=ranks.find(r=>r.ord==me.rank_ord+1);
+ return `<h2>My statistics</h2><p class="card">${esc(me.roblox_name)}: <b>${rank(me.rank_ord)}</b>, ${me.merit} merit. ${n?(me.merit>=n.merit?`Awaiting promotion to ${esc(n.name)}.`:`${n.merit-me.merit} more merit for ${esc(n.name)}.`):'Highest rank reached.'}</p>`+table(['Events','Kills','Deaths','Assists','Flag caps'],[[t.events,t.kills,t.deaths,t.assists,t.caps]])},
 ranks:()=>`<h2>The ranks of France</h2>`+table(['Rank','Merit needed'],ranks.map(r=>[esc(r.name),r.merit])),
 enlist:()=>{
  const intro=`<h2>Join the Kingdom</h2><div class="card"><p>First, join both Roblox groups and our Discord server.</p><p><a href="https://www.roblox.com/share/g/34867514" target="_blank">⚜ MK Roblox group</a><br><a href="https://www.roblox.com/share/g/238150856" target="_blank">⚜ France Roblox group</a><br><a href="https://discord.gg/mkfrance" target="_blank">⚜ France Discord server</a></p></div>`;
@@ -63,7 +81,7 @@ staff:async()=>{
  const ev=await q(db.from('events').select('name,at,attendance(kills)').order('at',{ascending:false}).limit(20));
  return `<h2>Enlistment requests</h2>${table(['Roblox','Discord (typed / signed in)','Timezone','Found us','Regiment',''],m.filter(x=>x.status=='pending').map(x=>[esc(x.roblox_name),esc(x.discord_typed)+' / '+esc(x.discord_name),esc(x.timezone),esc(x.source)+' '+esc(x.source_detail),unit(x.regiment_request),`<button data-accept="${x.id}">Accept</button> <button data-reject="${x.id}">Reject</button>`]))}
  ${reg}<h2>Awaiting promotion</h2>${table(['Soldier','Rank','Merit',''],due(m).map(x=>[esc(x.roblox_name),rank(x.rank_ord),x.merit,`<button data-promote="${x.id}">Promote</button>`]))}
- <h2>Log a battle</h2><div class="card"><input id="ev" placeholder="Opponent"> <select id="bt"><option>Community battle<option>Campaign battle</select> <select id="br"><option>Victory<option>Defeat<option>Draw</select><textarea id="lb" rows="8" placeholder="One player per line: Username Kills Deaths"></textarea><button id="log">Log battle</button></div>
+ <h2>Log a battle</h2><div class="card"><input id="ev" placeholder="Opponent"> <select id="bt"><option>Community battle<option>Campaign battle</select> <select id="br"><option>Victory<option>Defeat<option>Draw</select><textarea id="lb" rows="8" placeholder="One player per line: Username Kills Deaths Assists FlagCaps"></textarea><button id="log">Log battle</button></div>
  <h2>Award merit</h2><div class="card"><select id="aw">${m.filter(x=>x.status=='active').map(x=>`<option value="${x.id}">${esc(x.roblox_name)}`).join('')}</select> <select id="ar">${['Recruit','PR','Flag cap','Community battle','Campaign battle','Top 5','Positive KDR','Other'].map(r=>`<option>${r}`).join('')}</select> <input id="ap" type="number" placeholder="Points (Other only)"> <input id="an" placeholder="Reason (required for Other)"> <button id="give">Award merit</button></div>
  <h2>Merit log</h2>${table(['Date','Soldier','Reason','Points','Note'],log.map(a=>[a.at.slice(0,10),esc(a.members?.roblox_name),esc(a.reason),a.points,esc(a.note)]))}
  <h2>Attendance log</h2>${table(['Date','Battle','Attended'],ev.map(e=>[e.at.slice(0,10),esc(e.name),e.attendance.length]))}
@@ -74,17 +92,22 @@ const due=m=>m.filter(x=>x.status=='active'&&ranks.some(r=>r.ord==x.rank_ord+1&&
 
 async function render(){
  const p=location.hash.slice(1);
+ $('header').hidden=!!pages[p]&&p!='home';
+ $('#account').innerHTML=user?`${esc(me?.roblox_name||'Signed in')} <button id="logout">Sign out</button>`:'<button id="login">Sign in with Discord</button>';
  app.innerHTML=await (pages[p]||pages.home)();
+ if(user&&inServer=='not_in_server')app.insertAdjacentHTML('afterbegin','<p class="card">You are not in the France Discord. <a href="https://discord.gg/mkfrance">Join discord.gg/mkfrance</a>, then refresh.</p>');
  if(me?.is_staff){const m=await q(db.from('members').select());$('#badge').textContent=`(${due(m).length+m.filter(x=>x.status=='pending').length})`}
 }
 async function load(){
  user=(await db.auth.getUser()).data.user;
  units=await q(db.from('units').select().order('id'));ranks=await q(db.from('ranks').select().order('ord'));
+ inServer=user?await q(db.rpc('sync_discord')):null;
  me=user?await q(db.from('members').select().eq('id',user.id).maybeSingle()):null;
+ if(me)me.is_staff=me.is_staff||me.role_staff;
  await render();
 }
 const val=id=>$('#'+id).value.trim();
-app.onclick=async e=>{
+document.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='login')return db.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}});
  b.disabled=true;
@@ -99,8 +122,8 @@ app.onclick=async e=>{
   if(d.promote)await q(db.rpc('promote',{who:d.promote}));
   if(b.id=='log'){
    const lines=val('lb').split('\n').filter(l=>l.trim());
-   const rows=lines.map(l=>l.trim().match(/^([A-Za-z0-9_]{3,20})[\s,:|]+(\d+)[\s,:|\/]+(\d+)$/)).filter(Boolean).map(x=>({name:x[1],kills:+x[2],deaths:+x[3]}));
-   if(!val('ev')||!rows.length||rows.length<lines.length){alert(`Enter an opponent and lines as "Username Kills Deaths". Unreadable lines: ${lines.length-rows.length}`);return}
+   const rows=lines.map(l=>l.trim().match(/^([A-Za-z0-9_]{3,20})[\s,:|]+(\d+)[\s,:|\/]+(\d+)(?:[\s,:|\/]+(\d+))?(?:[\s,:|\/]+(\d+))?$/)).filter(Boolean).map(x=>({name:x[1],kills:+x[2],deaths:+x[3],assists:+(x[4]||0),caps:+(x[5]||0)}));
+   if(!val('ev')||!rows.length||rows.length<lines.length){alert(`Enter an opponent and lines as "Username Kills Deaths Assists FlagCaps". Unreadable lines: ${lines.length-rows.length}`);return}
    const missed=await q(db.rpc('log_battle',{title:val('ev'),kind:val('bt'),outcome:val('br'),rows}));
    alert('Battle logged.'+(missed.length?' Not on the roster, no merit given: '+missed.join(', '):''));
   }
